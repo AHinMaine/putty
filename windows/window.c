@@ -764,7 +764,9 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
                        "Sa&ved Sessions");
             AppendMenu(m, MF_ENABLED, IDM_RECONF, "Chan&ge Settings...");
             AppendMenu(m, MF_SEPARATOR, 0, 0);
-            AppendMenu(m, MF_ENABLED, IDM_COPYALL, "C&opy All to Clipboard");
+            bool copyall_enabled = conf_get_bool(wgs->conf, CONF_copyall);
+            AppendMenu(m, copyall_enabled ? MF_ENABLED : MF_GRAYED,
+                       IDM_COPYALL, "C&opy All to Clipboard");
             AppendMenu(m, MF_ENABLED, IDM_CLRSB, "C&lear Scrollback");
             AppendMenu(m, MF_ENABLED, IDM_RESET, "Rese&t Terminal");
             AppendMenu(m, MF_SEPARATOR, 0, 0);
@@ -2391,6 +2393,15 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message,
                     ShowWindow(hwnd, SW_RESTORE);
             }
 
+            /* Update the enablement of IDM_COPYALL */
+            {
+                bool copyall_enabled = conf_get_bool(wgs->conf, CONF_copyall);
+                for (int i = 0; i < lenof(wgs->popup_menus); i++)
+                    EnableMenuItem(wgs->popup_menus[i].menu, IDM_COPYALL,
+                                   MF_BYCOMMAND |
+                                   (copyall_enabled ? MF_ENABLED : MF_GRAYED));
+            }
+
             /* Pass new config data to the logging module */
             log_reconfig(wgs->logctx, wgs->conf);
 
@@ -2527,7 +2538,12 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message,
             break;
           }
           case IDM_COPYALL:
-            term_copyall(wgs->term, clips_system, lenof(clips_system));
+            /* If CONF_copyall is false, refuse this command: it might
+             * have been maliciously injected from outside our
+             * process, so we can't rely on setting the menu item to
+             * MF_GRAYED to prevent it happening. */
+            if (conf_get_bool(wgs->conf, CONF_copyall))
+                term_copyall(wgs->term, clips_system, lenof(clips_system));
             break;
           case IDM_COPY:
             term_request_copy(wgs->term, clips_system, lenof(clips_system));

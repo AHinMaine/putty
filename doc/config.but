@@ -1219,6 +1219,26 @@ The full-screen feature is also available from the \ii{System menu}, even
 when it is configured not to be available on the Alt-Enter key. See
 \k{using-fullscreen}.
 
+\S{config-copyall} \q{Enable the \q{Copy All to Clipboard} menu item}
+
+On Windows, this checkbox allows you to prevent the \q{Copy All to
+Clipboard} command in the System menu (\k{using-copyall}) from
+working.
+
+The menu item will be greyed out, and PuTTY will not honour any
+request to copy its entire terminal scrollback to the clipboard, even
+if that request is injected from outside the process by using the
+Windows \cw{SendMessage} operation to send the same window message
+that the menu item would generate.
+
+It has been known for Windows software to search for PuTTY windows and
+send them that message, then immediately read the clipboard, so as to
+capture a log of the user's session. Apart from the obvious reasons
+why you might find this undesirable, if this is done to your PuTTY
+window, it also replaces the existing contents of your clipboard, and
+causes your own deliberate paste operation to receive a huge unwanted
+terminal log in place of some small and sensible piece of data!
+
 \H{config-translation} The Translation panel
 
 The Translation configuration panel allows you to control the

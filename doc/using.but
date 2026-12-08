@@ -304,6 +304,18 @@ This system menu option provides a convenient way to copy the whole
 contents of the terminal screen (up to the last nonempty line) and
 scrollback to the \i{clipboard} in one go.
 
+It has been known for Windows software to search for PuTTY windows and
+trigger this operation \e{remotely}, by sending the same Windows
+message that this menu item would generate. Apart from the obvious
+reasons why you might find this undesirable, if this is done to your
+PuTTY window, it also replaces the existing contents of your
+clipboard, and causes your own deliberate paste operation to receive a
+huge unwanted terminal log in place of some small and sensible piece
+of data!
+
+Therefore, you can turn off this menu option in the Window > Behaviour
+configuration panel, if you need to: see \k{config-copyall}.
+
 \S2{reset-terminal} \I{scrollback, clearing}Clearing and
 \I{terminal, resetting}resetting the terminal
 
